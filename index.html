@@ -212,33 +212,111 @@ figcaption{font-size:13px;color:var(--quiet)}
       <div class="p-head">
         <h1 id="h-io-chip" tabindex="-1">Programmable I/O chip</h1>
         <dl class="facts">
-          <dt>For</dt><dd>Jane Street tape-out competition</dd>
-          <dt>Team</dt><dd>Four people</dd>
+          <dt>For</dt><dd><a href="https://blog.janestreet.com/protocol-emulator-asic-competition/" target="_blank" rel="noopener">Jane Street's protocol emulator ASIC competition</a>, fabricated through Tiny Tapeout</dd>
+          <dt>Team</dt><dd>Four people, with Pouya Hatami and Benjamin Heyfitch</dd>
+          <dt>My part</dt><dd>The programmable state machine that runs the protocols, and its formal verification</dd>
+          <dt>Process</dt><dd>IHP SG13CMOS5L open-source PDK, 8 × 4 Tiny Tapeout tiles, 50 MHz target</dd>
+          <dt>Tools</dt><dd>SystemVerilog, cocotb, SymbiYosys, Yosys</dd>
           <dt>When</dt><dd>Since September 2026</dd>
-          <dt>Now</dt><dd><span class="status">Writing the UART transmit program</span></dd>
+          <dt>Code</dt><dd><a href="https://github.com/pouyahatami/protocol-emulator-asic" target="_blank" rel="noopener">GitHub repository</a></dd>
+          <dt>Now</dt><dd><span class="status">UART transmit runs in simulation; adding UART receive</span></dd>
         </dl>
       </div>
+
       <div class="body">
-        <p>Four small state machines that run their own instruction set, so the same die can speak UART, SPI or I2C as firmware after tape-out.</p>
+        <p class="lede">A small chip that can speak different hardware protocols, like UART, SPI or I2C, depending on the program you load into it. The protocol lives in firmware, so the same silicon can learn a new one after it's made.</p>
+
+        <h2>The idea</h2>
+        <p>Most chips have fixed circuits for each protocol they support. Ours has a tiny processor built only for timed pin input and output, modelled on the programmable I/O (PIO) block in the Raspberry Pi RP2040. A state machine runs a short program, one instruction per step, and each instruction can wait, shift bits out to a pin, or loop. With the right program, those few instructions add up to a UART or an SPI interface.</p>
+        <p>It uses the RP2040's 16-bit instruction encoding, so RP2040 PIO programs carry over. Raspberry Pi doesn't publish how PIO works inside, so we reconstructed its behavior from the datasheet: one instruction per step, stalls, delays, side-set and wrap.</p>
+
+        <h2>The whole chip</h2>
       </div>
-      <figure>
-        <div class="die" role="img" aria-label="Drawing of the chip: four state machines around a shared block, ringed by I/O pads">
-          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
-            <g fill="var(--line)">
-              <rect x="70" y="20" width="14" height="10"/><rect x="104" y="20" width="14" height="10"/><rect x="138" y="20" width="14" height="10"/><rect x="172" y="20" width="14" height="10"/><rect x="206" y="20" width="14" height="10"/><rect x="240" y="20" width="14" height="10"/><rect x="274" y="20" width="14" height="10"/><rect x="308" y="20" width="14" height="10"/>
-              <rect x="70" y="270" width="14" height="10"/><rect x="104" y="270" width="14" height="10"/><rect x="138" y="270" width="14" height="10"/><rect x="172" y="270" width="14" height="10"/><rect x="206" y="270" width="14" height="10"/><rect x="240" y="270" width="14" height="10"/><rect x="274" y="270" width="14" height="10"/><rect x="308" y="270" width="14" height="10"/>
-              <rect x="40" y="62" width="10" height="14"/><rect x="40" y="102" width="10" height="14"/><rect x="40" y="142" width="10" height="14"/><rect x="40" y="182" width="10" height="14"/><rect x="40" y="222" width="10" height="14"/>
-              <rect x="350" y="62" width="10" height="14"/><rect x="350" y="102" width="10" height="14"/><rect x="350" y="142" width="10" height="14"/><rect x="350" y="182" width="10" height="14"/><rect x="350" y="222" width="10" height="14"/>
-            </g>
-            <rect x="60" y="40" width="280" height="220" fill="var(--bg)"/>
-            <g fill="var(--surface)" stroke="var(--line)"><rect x="76" y="56" width="116" height="80"/><rect x="208" y="56" width="116" height="80"/><rect x="76" y="164" width="116" height="80"/><rect x="208" y="164" width="116" height="80"/></g>
-            <rect x="182" y="140" width="36" height="20" fill="var(--ink)"/>
-            <circle cx="320" cy="252" r="3" fill="var(--accent)"/>
-            <g font-family="Geist Mono, ui-monospace, monospace" font-size="11" fill="var(--quiet)"><text x="88" y="76">SM0</text><text x="220" y="76">SM1</text><text x="88" y="184">SM2</text><text x="220" y="184">SM3</text></g>
-          </svg>
-        </div>
-        <figcaption>Four state machines (SM0 to SM3) around shared logic, ringed by I/O pads.</figcaption>
+      <figure class="wide diagram">
+        <img src="assets/asic-top.webp" width="1731" height="1066" alt="Block diagram inside the ASIC boundary: an SPI slave with synchronizers feeds a bootloader state machine, which writes to an instruction memory port backed by two SRAM macros. The PIO state machine reads its program from that memory, takes bytes from a TX FIFO, and drives the pins through a pin mux. An RP2040 sits outside the chip. Dashed lines mark parts not built yet." loading="lazy" decoding="async">
+        <figcaption>The chip's top level, from our team's design board. Solid lines are built in RTL; dashed lines are planned. The purple blocks are the path that runs programs, which is my part.</figcaption>
       </figure>
+      <div class="body">
+        <p>There are two paths through the chip:</p>
+        <ul>
+          <li><b>Loading a program.</b> A Raspberry Pi RP2040 on the demo board talks to the chip over SPI. The SPI slave (Benjamin) collects 16-bit words, and the bootloader (Pouya) turns them into write and read commands for a 128-word instruction memory built from two 64 × 16 SRAM blocks.</li>
+          <li><b>Running it.</b> The PIO state machine (mine) fetches instructions from that memory, takes bytes to send from a small FIFO, and drives the chip's pins.</li>
+        </ul>
+
+        <h2>Inside the state machine</h2>
+      </div>
+      <figure class="wide diagram">
+        <img src="assets/asic-sm.webp" width="1824" height="1038" alt="Bubble diagram of the state machine: host control sets enable, clock divider and configuration. The clock divider sends a tick to the control FSM. The PC addresses the instruction memory, the decoder splits each instruction, a stall check watches the TX FIFO, a delay counter counts idle ticks, and the datapath with the OSR and X and Y registers drives the pins." loading="lazy" decoding="async">
+        <figcaption>One state machine and what it connects to. Circles outside the red dashed box sit outside the module and connect through its ports.</figcaption>
+      </figure>
+      <div class="body">
+        <dl class="parts">
+          <div><dt>Clock divider</dt><dd>Turns the 50 MHz clock into "ticks", one per instruction step. With a divider of 54, the machine takes one step every 54 clock cycles. Each state machine can run at its own speed.</dd></div>
+          <div><dt>PC and instruction memory</dt><dd>The program counter steps through up to 32 instructions. It moves to the next one, jumps, or wraps back to the start of a loop at a configurable address.</dd></div>
+          <div><dt>Decoder</dt><dd>Splits each 16-bit instruction into an opcode, its arguments, a delay and a side-set value, and flags any instruction outside the supported set.</dd></div>
+          <div><dt>Stall check</dt><dd>A <span class="code">PULL</span> with nothing in the FIFO can't finish, so the machine waits on that instruction until a byte arrives.</dd></div>
+          <div><dt>Delay counter</dt><dd>Lets an instruction add up to a few idle ticks after it runs, which is how a program sets exact bit timing without extra instructions.</dd></div>
+          <div><dt>Datapath</dt><dd>The output shift register (OSR) holds the byte being sent and shifts bits out to the pins. X and Y are scratch registers, used here as a loop counter. Side-set lets an instruction change a pin as a side effect, so it can do two things in one step.</dd></div>
+        </dl>
+        <p>The first version supports the instructions UART transmit needs: <span class="code">JMP</span> (always, or while X is non-zero, decrementing it), <span class="code">OUT</span> to pins, blocking <span class="code">PULL</span>, and <span class="code">SET</span> X or Y. Anything else sets a sticky "unsupported" flag and the machine holds, so a bad program can't do something undefined.</p>
+
+        <h2>The control state machine</h2>
+      </div>
+      <figure class="wide diagram">
+        <img src="assets/asic-fsm.webp" width="1236" height="491" alt="State diagram with four states: Disabled, Exec, Stall and Delay. Enable moves Disabled to Exec. Exec commits an instruction and stays in Exec, or goes to Delay when the instruction has a delay, or to Stall when it can't finish. Delay counts down and returns to Exec on its last tick." loading="lazy" decoding="async">
+        <figcaption>The four-state control FSM. Every transition except enable waits for a tick.</figcaption>
+      </figure>
+      <div class="body">
+        <ul>
+          <li><b>Disabled.</b> After reset, or whenever the host clears <span class="code">enable</span>. Nothing moves.</li>
+          <li><b>Exec.</b> Runs the instruction at the PC on the next tick: it "commits" (registers and pins update), the PC advances, and side-set is applied.</li>
+          <li><b>Stall.</b> The instruction can't finish yet, for example a <span class="code">PULL</span> on an empty FIFO. The PC holds, and side-set still applies, as on the RP2040.</li>
+          <li><b>Delay.</b> The instruction had a delay, so the machine idles for that many ticks, then returns to Exec.</li>
+        </ul>
+      </div>
+      <figure class="wide diagram">
+        <img src="assets/asic-internals.webp" width="1774" height="742" alt="Detailed RTL block diagram of pio_sm: submodules u_clkdiv, u_ctrl, u_delay, u_decode, u_pc, u_scratch, u_osr and u_pins, with every port and the nets between them." loading="lazy" decoding="async">
+        <figcaption>The same state machine as RTL: each block is one SystemVerilog module, with every port and net. <a href="assets/asic-internals.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
+      </figure>
+
+      <div class="body">
+        <h2>Result</h2>
+        <ul class="ticks">
+          <li>The state machine runs the RP2040's official UART transmit program, four instructions, in simulation. Sending the byte 0x55 matches a hand-worked golden trace on every tick: the state, the PC and the pin.</li>
+          <li>With a clock divider of 54, each UART bit lasts exactly 432 clock cycles. At 50 MHz that is about 115,700 baud, within 0.5% of the standard 115,200.</li>
+          <li>Synthesized on its own with Yosys for the IHP process at the slow corner: 1,004 cells, 69 of them flip-flops, and 12,311 µm², about 2% of our chip area before routing and memory. The longest path is 4.8 ns against a 20 ns clock.</li>
+        </ul>
+
+        <h2>How I checked it</h2>
+        <ul>
+          <li><b>Simulation.</b> A cocotb testbench for every submodule, plus an integration test running the UART program: single bytes, patterns, back-to-back bytes, bit timing, disabling mid-byte, and illegal instructions.</li>
+          <li><b>Formal proofs.</b> With SymbiYosys, a solver checks every possible input sequence instead of the ones a test happens to drive. I wrote 19 properties for the control FSM that together cover every row of its transition table, and they're proven for all time by k-induction. To check the properties themselves, I planted ten bugs in the FSM by hand, and each one made the matching property fail.</li>
+          <li><b>Assert at the driver, assume at the receiver.</b> When one block relies on another, I prove the rule where the signal is produced, then assume it where it's used. For example, the FSM is proven never to load and decrement the delay counter at once, and only then may the counter's own proof assume it.</li>
+          <li><b>A spec first.</b> I wrote the module's specification, with every port, signal and transition, before the RTL, and the team reviewed it. The tests and proofs refer back to its rows.</li>
+        </ul>
+
+        <h2>Also built</h2>
+        <ul>
+          <li>The TX FIFO: four bytes deep, tested with 20,000 random cycles against a reference queue, and formally proven against a ring-buffer model.</li>
+          <li>The input shift register for UART receive. It's built and tested, and will be wired in with the RX FIFO.</li>
+        </ul>
+
+        <h2>What I learned</h2>
+        <ul>
+          <li>Reconstructing hardware from a datasheet means pinning down every behavior the datasheet leaves vague, and writing each decision down.</li>
+          <li>A written spec makes review and verification much easier: every test and proof can point to the line it checks.</li>
+          <li>Formal verification finds what tests don't think of. Planting bugs on purpose is a cheap way to check that the properties actually catch them.</li>
+          <li>Timing between blocks is where integration problems hide. Our SRAM returns data one cycle later than the state machine expects, which is still an open question in the spec.</li>
+          <li>Early synthesis numbers make the area budget concrete long before the full chip exists.</li>
+        </ul>
+
+        <h2>What's next</h2>
+        <ul>
+          <li>UART receive: the <span class="code">IN</span>, <span class="code">PUSH</span> and <span class="code">WAIT</span> instructions, and the RX FIFO.</li>
+          <li>Connecting the state machine to the real instruction memory, and settling the one-cycle fetch latency.</li>
+          <li>The pin mux, then four state machines running at once, for example one on UART and another on SPI.</li>
+        </ul>
+      </div>
     </article>
 
     <!-- ============ SIMT accelerator ============ -->
@@ -494,7 +572,7 @@ figcaption{font-size:13px;color:var(--quiet)}
   // the project list, in order; each id matches a view (#sailbot, #io-chip …)
   const PROJECTS=[
     {id:'sailbot',     t:'UBC Sailbot',                        s:'Motor-controller board and encoder firmware',      y:'2025–'},
-    {id:'io-chip',     t:'Programmable I/O chip',              s:'Jane Street tape-out competition',                y:'2026–'},
+    {id:'io-chip',     t:'Programmable I/O chip',              s:'A chip that learns protocols from firmware',      y:'2026–'},
     {id:'simt',        t:'SIMT-style matrix accelerator',      s:'Four cores sharing memory, running on an FPGA',   y:'2026'},
     {id:'riscv',       t:'Single-cycle RISC-V CPU',            s:'RV32I in SystemVerilog',                          y:'2025'},
     {id:'research',    t:'Fixed-point Kalman filter research', s:'How few bits a filter needs before a planner changes its mind', y:'2026–'},
