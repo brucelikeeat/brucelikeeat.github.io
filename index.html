@@ -83,6 +83,12 @@ h1{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;margin:
 .body{display:flex;flex-direction:column;gap:18px;max-width:62ch}
 .body p{margin:0}
 .body h2{font-size:15px;font-weight:600;margin:14px 0 -8px;letter-spacing:-0.005em}
+.note{font-size:14px;color:var(--quiet)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--quiet);font-size:13px}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
 .lede{font-size:17px;line-height:1.55}
 .code{font-family:var(--mono);font-size:.9em;background:var(--surface);padding:1px 5px;border-radius:4px;white-space:nowrap}
 .body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
@@ -341,14 +347,115 @@ figcaption{font-size:13px;color:var(--quiet)}
     <!-- ============ Research ============ -->
     <article class="view" id="v-research" data-project hidden aria-labelledby="h-research">
       <div class="p-head">
-        <h1 id="h-research" tabindex="-1">Fixed-point Kalman filter research</h1>
+        <h1 id="h-research" tabindex="-1">Fixed-point Kalman filter for chip reliability testing</h1>
         <dl class="facts">
-          <dt>With</dt><dd>Prof. Ivanov, UBC</dd>
-          <dt>Now</dt><dd><span class="status">Joining the group</span></dd>
+          <dt>Group</dt><dd>Undergraduate research with Prof. André Ivanov, UBC Electrical and Computer Engineering</dd>
+          <dt>Builds on</dt><dd>Elhagrasy, Hill &amp; Ivanov, <a href="https://arxiv.org/abs/2608.09622" target="_blank" rel="noopener">Adaptive Sequential Test Planning for Multi-Mechanism Reliability Qualification via Bayesian Monte Carlo Tree Search</a></dd>
+          <dt>Tools</dt><dd>Python (NumPy, pandas, matplotlib, pytest), SystemVerilog, Quartus, DE1-SoC; cocotb and UVM planned</dd>
+          <dt>When</dt><dd>2026</dd>
+          <dt>Now</dt><dd><span class="status">Milestone 2 of 5: fixed-point model built, first bit-width study done</span></dd>
         </dl>
       </div>
+
       <div class="body">
-        <p>I'm joining Prof. Ivanov's group to study how few bits a fixed-point Kalman filter needs for adaptive reliability testing.</p>
+        <p class="lede">How much numerical precision does a Kalman filter really need when its only job is to feed a planner? I'm finding out for the filter inside an adaptive chip-reliability test planner, then building that filter in fixed-point hardware on an FPGA at the precision the study finds.</p>
+
+        <h2>The setting</h2>
+        <p>Chips wear out in several ways. This work models three: bias temperature instability (BTI), electromigration (EM) and time-dependent dielectric breakdown (TDDB). A qualification test stresses a device with voltage, current density and temperature for a set time to measure one of these mechanisms.</p>
+        <p>In the paper this builds on, a planner picks those stresses adaptively. It wants to drive BTI to failure, avoid triggering EM or TDDB first, and finish with the BTI parameters well estimated. Each step is a loop:</p>
+        <ul>
+          <li>The <b>planner</b> (Monte Carlo tree search) picks a stress: voltage, current density, temperature and duration.</li>
+          <li>A <b>wear-out simulator</b> (Gerabaldi) applies it and returns a noisy reading of the threshold-voltage shift.</li>
+          <li>An <b>extended Kalman filter (EKF)</b> updates its belief: three BTI model parameters and their 3 × 3 covariance.</li>
+          <li>The planner scores its next options partly on the filter's uncertainty, the trace of that covariance.</li>
+        </ul>
+
+        <h2>The question</h2>
+        <p>How many bits can each number in the filter lose before the planner starts choosing different stresses than it does with the full floating-point filter?</p>
+        <p>Most work on low-precision Kalman filters judges precision by estimation error. Here the yardstick is whether the <b>decisions downstream</b> stay the same, because that is what the filter is for in this system.</p>
+
+        <h2>Plan</h2>
+        <dl class="parts">
+          <div><dt>M1 · Float reference</dt><dd>Seeded, repeatable runs saved for replay. Filter traces are recorded; full planner runs are next.</dd></div>
+          <div><dt>M2 · Fixed-point model</dt><dd>The filter with a separate bit width for each group of numbers. In progress: built, verified, first study done.</dd></div>
+          <div><dt>M3 · Decision study</dt><dd>Compare the planner's choices with the float and fixed-point filters across bit widths and random seeds.</dd></div>
+          <div><dt>M4 · Hardware</dt><dd>The filter update in SystemVerilog on a DE1-SoC FPGA, matching the fixed-point model bit for bit, checked with cocotb.</dd></div>
+          <div><dt>M4b · UVM testbench</dt><dd>Constrained-random and corner-case tests, coverage and assertions.</dd></div>
+        </dl>
+        <p>To keep the comparison fair, float and fixed-point runs use identical simulator and search seeds, so the number format is the only difference. Because a full plan takes hours to compute, the study saves the filter's belief at several points in a test and compares single decisions from each. The planner is itself randomized, so float-versus-float agreement across seeds sets the noise floor that fixed-point results are measured against.</p>
+
+        <h2>What I've built so far</h2>
+        <ul>
+          <li><b>A fixed-point model of the filter.</b> It re-implements the filter update one scalar operation at a time. Every value is rounded to a signed fixed-point format when it's written, with saturation, and overflows are counted. Values fall into seven groups (inputs, parameters, covariance, gain, residual, nonlinear-function outputs, other intermediates), and each group can have its own format.</li>
+          <li><b>A drop-in swap.</b> The model has the same interface as the original filter and can be swapped into the simulator, including inside the planner's search, without editing the reference code. A short planner run confirmed every one of its 2,147 filter calls went through the fixed-point model.</li>
+          <li><b>Verification.</b> With rounding turned off, the model reproduces the original filter on all 1,119 recorded updates, to within a relative error of 10<sup>−9</sup> on the parameters and 10<sup>−7</sup> on the covariance. It has unit tests for the quantizer, float equivalence and the swap.</li>
+          <li><b>Recorded data.</b> 16 complete simulated tests, 4 at a constant reference stress and 12 with randomly changing stress like the planner's rollouts, with every filter update logged so fixed-point filters can be replayed on exactly the same readings.</li>
+        </ul>
+
+        <h2>First results</h2>
+        <p>A first sweep, with a deliberately strict numerical test: over every update, the uncertainty must stay within 1% of the float value, the covariance must stay positive definite, and nothing may overflow. Whether the planner's decisions change is the real question, which is the next milestone.</p>
+      </div>
+
+      <figure class="wide">
+        <img src="assets/ekf-error-vs-bits.webp" width="1600" height="747" alt="Seven small log-scale charts, one per number group, of worst-case relative error in the uncertainty against fraction bits from 6 to 32. Covariance and intermediates stay far above the 1% line until about 18 to 20 bits and lose positive definiteness below that. The Kalman gain drops under 1% at about 10 bits." loading="lazy" decoding="async">
+        <figcaption>Worst-case error in the filter's uncertainty as each group loses fraction bits, the others held at 40, over all 1,119 recorded updates. The dashed line is the 1% limit.</figcaption>
+      </figure>
+
+      <div class="body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Group</th><th>Integer bits</th><th>Min. fraction bits</th><th>Total width</th></tr></thead>
+            <tbody>
+              <tr><td>Kalman gain</td><td>7</td><td>10</td><td>18</td></tr>
+              <tr><td>Parameters</td><td>6</td><td>18</td><td>25</td></tr>
+              <tr><td>Inputs, residual, nonlinear outputs</td><td>1–15</td><td>22</td><td>24–38</td></tr>
+              <tr><td>Covariance</td><td>1</td><td>28</td><td>30</td></tr>
+              <tr><td>Intermediates</td><td>6</td><td>28</td><td>35</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Each total includes one sign bit. With every group quantized together, 28 fraction bits pass in the log-domain form and 30 in the original form.</p>
+        <ul>
+          <li><b>The covariance is the bottleneck and the gain is cheap.</b> Covariance entries get as small as about 3 × 10<sup>−8</sup>, and below roughly 20 fraction bits the covariance stops being positive definite. The gain is fine with about 10.</li>
+          <li><b>Rewriting one formula saves 29 integer bits.</b> The original form computes τ = exp(log τ) and then divides by it. The filter's own τ estimate reached about 4 × 10<sup>9</sup> hours, which would need 34 integer bits. Computing the logarithm of the ratio directly avoids those huge values: the largest nonlinear output then needs 5 integer bits, and it passes with 2 fewer fraction bits. The hardware will use this log-domain form.</li>
+          <li><b>Error doesn't fall smoothly with more bits.</b> The filter feeds its own estimates back, so an early rounding difference can grow or shrink. Single sweeps are noisy, so the decision study will use several seeds.</li>
+        </ul>
+        <p class="note">Limits so far: nonlinear functions are evaluated exactly and only their outputs are rounded, so hardware approximations still need studying. The 1% limit is a placeholder, and 16 tests is a small sample.</p>
+
+        <h2>An observation about the floating-point filter</h2>
+        <p>Under constant stress, the float filter's estimate of log τ settles at the true value, about 10.2. Under changing stress, as during planning, it drifted to between 14 and 22 in 4 of 12 tests, while its reported uncertainty kept shrinking. Since the planner sees only that uncertainty, it would read the filter as confident. This fits a deliberate simplification in the filter's time model, and it also sets how many integer bits the parameters need. I plan to raise it with the paper's authors before the decision study.</p>
+      </div>
+
+      <figure class="wide">
+        <img src="assets/ekf-logtau-drift.webp" width="1280" height="672" alt="Line chart of the float filter's log tau estimate against accumulated stress time up to 12 thousand hours. The four constant-stress tests stay near the true value of about 10. Several of the twelve changing-stress tests climb steadily, to between 14 and 22." loading="lazy" decoding="async">
+        <figcaption>The float filter's log τ estimate in 16 simulated tests: constant stress in blue, randomly changing stress in orange. The grey band is the true value.</figcaption>
+      </figure>
+
+      <div class="body">
+        <h2>Planned hardware and verification</h2>
+        <ul>
+          <li><b>Datapath.</b> One shared multiplier, one divider (computing the gain is the only division), lookup tables for exp and log, and a state machine that runs one predict-and-update. Voltage and temperature each come from a short menu (4 and 3 options), so the stress-scaling factors fit in a 12-entry lookup table instead of power and exponential circuits.</li>
+          <li><b>Interface.</b> A stateless update core with valid/ready handshakes: the three parameters and six covariance words go in and come out with every transaction.</li>
+          <li><b>cocotb.</b> Replays the recorded updates and random inputs, and compares every output bit with the integer fixed-point model.</li>
+          <li><b>UVM.</b> Already drafted, so the interface, model and test vectors are designed to fit it: trace-replay, constrained-random and corner-case sequences (such as a nearly singular covariance), a scoreboard checking bit for bit against the model through DPI-C, functional coverage and SystemVerilog assertions. Bit widths come from a package generated by the Python model, so the final widths won't need testbench changes.</li>
+        </ul>
+      </div>
+
+      <figure class="wide">
+        <img src="assets/ekf-uvm-testbench.webp" width="1600" height="1144" alt="UVM testbench diagram: sequences feed an input agent with sequencer, driver and monitor. The input monitor feeds a DPI-C reference model whose expected output goes to a scoreboard, which also takes the actual output from the output agent. Both monitors feed a coverage collector. All agents connect to the EKF interface, which connects to the EKF update core, with an SVA checker bound alongside." loading="lazy" decoding="async">
+        <figcaption>Planned UVM testbench: every output of the hardware filter is checked bit for bit against the integer model.</figcaption>
+      </figure>
+
+      <div class="body">
+        <h2>What I'm learning</h2>
+        <ul>
+          <li>Judge precision by what the number is used for. Here that means the planner's decisions, not how close the filter's estimates are.</li>
+          <li>The same maths can cost very different hardware. Reordering one formula into the log domain cut 29 integer bits.</li>
+          <li>Fair comparisons need fixed seeds, and a noise floor measured before any conclusion is drawn.</li>
+          <li>Feedback loops make rounding error unpredictable, so one run isn't enough evidence.</li>
+          <li>Plan the verification before the RTL, so the interface and reference model are built to be checked.</li>
+        </ul>
+        <p class="note">Thanks to Prof. André Ivanov for supervising, Youssef Elhagrasy for the reference implementation and many answers about it, and Ian Hill for the Gerabaldi simulator.</p>
       </div>
     </article>
 
@@ -381,7 +488,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'io-chip',     t:'Programmable I/O chip',              s:'Jane Street tape-out competition',                y:'2026–'},
     {id:'simt',        t:'SIMT-style matrix accelerator',      s:'Four cores sharing memory, running on an FPGA',   y:'2026'},
     {id:'riscv',       t:'Single-cycle RISC-V CPU',            s:'RV32I in SystemVerilog',                          y:'2025'},
-    {id:'research',    t:'Fixed-point Kalman filter research', s:'With Prof. Ivanov at UBC',                        y:'2026–'},
+    {id:'research',    t:'Fixed-point Kalman filter research', s:'How few bits a filter needs before a planner changes its mind', y:'2026–'},
     {id:'csa-website', t:'CSA website',                        s:'Frontend in React and TypeScript',                y:''}
   ];
   const list=document.getElementById('list');
