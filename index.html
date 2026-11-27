@@ -61,11 +61,13 @@ h1{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;margin:
 .label{font-size:13px;color:var(--quiet);margin:0 0 6px}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line)}
-.list a{display:grid;grid-template-columns:1fr auto;gap:4px 24px;padding:18px 0;text-decoration:none;align-items:baseline}
-.list .t{font-size:17px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
+.list a{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:4px 20px;padding:16px 0;text-decoration:none;align-items:center}
+.list .th{grid-row:1 / span 2;width:128px;height:96px;object-fit:cover;border-radius:6px;background:var(--surface);display:block;box-shadow:0 0 0 1px var(--line);transition:transform .25s ease}
+@media (hover:hover){ .list a:hover .th{transform:scale(1.02)} }
+.list .t{grid-column:2;align-self:end;font-size:17px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
 .list .t .arr{color:var(--quiet);transition:transform .2s ease,color .2s ease;font-size:15px}
-.list .s{grid-column:1;color:var(--quiet);font-size:15px;min-width:0}
-.list .y{grid-column:2;grid-row:1;font-family:var(--mono);font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list .s{grid-column:2;align-self:start;color:var(--quiet);font-size:15px;min-width:0}
+.list .y{grid-column:3;grid-row:1 / span 2;font-family:var(--mono);font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (hover:hover){ .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
 
 .contact{display:flex;flex-direction:column;gap:14px}
@@ -132,6 +134,10 @@ figcaption{font-size:13px;color:var(--quiet)}
 .next .r{text-align:right;margin-left:auto}
 
 @media (max-width:560px){
+  .list a{grid-template-columns:96px minmax(0,1fr);gap:2px 14px}
+  .list .th{width:96px;height:72px}
+  .list .y{grid-column:2;grid-row:auto;align-self:start}
+  .list .s{font-size:14px}
   .page{padding-block:24px 48px;gap:44px}
   h1{font-size:24px}
   .shots{grid-template-columns:1fr 1fr}
@@ -579,7 +585,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'csa-website', t:'CSA website',                        s:'Frontend in React and TypeScript',                y:''}
   ];
   const list=document.getElementById('list');
-  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="s">${p.s}</span><span class="y">${p.y}</span></a></li>`).join('');
+  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="s">${p.s}</span><span class="y">${p.y}</span></a></li>`).join('');
 
   // previous / next at the foot of each project
   PROJECTS.forEach((p,i)=>{
