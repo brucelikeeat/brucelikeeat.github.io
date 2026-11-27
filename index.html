@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bruce Liu</title>
+<meta name="description" content="Bruce Liu, computer engineering at UBC. Projects in hardware, firmware and the web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one quiet reading column. Home is a list of projects; each project is its own view (#name). */
+:root{
+  --bg:#FFFFFF;
+  --ink:#1D1D1F;
+  --quiet:#6E6E73;
+  --line:#E5E5EA;
+  --surface:#F5F5F7;
+  --accent:#E0442E;            /* 7-segment red, used almost nowhere */
+  --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --col:680px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark }
+
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.page{max-width:var(--col);margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:56px;min-height:100vh}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px}
+.mark{font-family:var(--mono);font-size:14px;text-decoration:none;color:var(--ink);font-weight:500}
+.top nav{display:flex;gap:20px}
+.top nav a{color:var(--quiet);text-decoration:none;padding:6px 0}
+.top nav a:hover{color:var(--ink)}
+
+/* views */
+.view{display:flex;flex-direction:column;gap:48px}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){ .view.enter{animation:in .5s cubic-bezier(.2,.7,.2,1) both} }
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* home */
+.intro{display:flex;flex-direction:column;gap:10px}
+h1{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+.intro p{margin:0;color:var(--quiet);max-width:52ch}
+.label{font-size:13px;color:var(--quiet);margin:0 0 6px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:1fr auto;gap:4px 24px;padding:18px 0;text-decoration:none;align-items:baseline}
+.list .t{font-size:17px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
+.list .t .arr{color:var(--quiet);transition:transform .2s ease,color .2s ease;font-size:15px}
+.list .s{grid-column:1;color:var(--quiet);font-size:15px;min-width:0}
+.list .y{grid-column:2;grid-row:1;font-family:var(--mono);font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (hover:hover){ .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
+
+.contact{display:flex;flex-direction:column;gap:14px}
+.contact dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:10px 16px;font-size:15px}
+.contact dt{color:var(--quiet)}
+.contact dd{margin:0;min-width:0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.contact a{text-decoration:none;border-bottom:1px solid var(--line)}
+.contact a:hover{border-color:var(--ink)}
+.copy{font:inherit;font-size:13px;color:var(--quiet);background:var(--surface);border:0;border-radius:999px;padding:3px 10px;cursor:pointer}
+.copy:hover{color:var(--ink)}
+.foot{margin-top:auto;font-size:13px;color:var(--quiet);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* project */
+.back{font-size:14px;color:var(--quiet);text-decoration:none;align-self:flex-start;padding:4px 0}
+.back:hover{color:var(--ink)}
+.p-head{display:flex;flex-direction:column;gap:18px}
+.facts{margin:0;display:grid;grid-template-columns:88px 1fr;gap:6px 16px;font-size:14px}
+.facts dt{color:var(--quiet)}
+.facts dd{margin:0;min-width:0}
+.facts a{text-decoration:none;border-bottom:1px solid var(--line)}
+.facts a:hover{border-color:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:7px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.body{display:flex;flex-direction:column;gap:18px;max-width:62ch}
+.body p{margin:0}
+.body h2{font-size:15px;font-weight:600;margin:14px 0 -8px;letter-spacing:-0.005em}
+.lede{font-size:17px;line-height:1.55}
+.code{font-family:var(--mono);font-size:.9em;background:var(--surface);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.body li{padding-left:2px}
+.body ul.ticks{list-style:none;padding-left:0}
+.body ul.ticks li{padding-left:22px;position:relative}
+.body ul.ticks li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.wide img{width:100%;height:auto;display:block;border-radius:4px;background:var(--surface)}
+.diagram img{background:transparent;border:1px solid var(--line)}
+.parts{margin:0;display:flex;flex-direction:column;gap:14px}
+.parts div{display:grid;grid-template-columns:150px 1fr;gap:4px 16px}
+.parts dt{font-weight:500}
+.parts dd{margin:0;min-width:0}
+@media (max-width:560px){ .parts div{grid-template-columns:1fr} .code{white-space:normal} }
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:13px;color:var(--quiet)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shots img,.single img{width:100%;height:auto;display:block;background:var(--surface);border-radius:4px}
+.shots img{aspect-ratio:4/5;object-fit:cover}
+.shots ol{list-style:none;margin:0;padding:0;display:contents}
+.shots li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.shots .n{font-family:var(--mono);font-size:12px;color:var(--quiet)}
+.shots .c{font-size:13px;line-height:1.45}
+.single{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:20px;align-items:end}
+.single p{margin:0;font-size:15px}
+.die{background:var(--surface);border-radius:4px;padding:16px}
+.die svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.next{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:16px;font-size:14px}
+.next a{text-decoration:none;color:var(--quiet);display:flex;flex-direction:column;gap:2px;min-width:0}
+.next a b{color:var(--ink);font-weight:500;font-size:15px}
+.next a:hover b{text-decoration:underline;text-underline-offset:3px}
+.next .r{text-align:right;margin-left:auto}
+
+@media (max-width:560px){
+  .page{padding-block:24px 48px;gap:44px}
+  h1{font-size:24px}
+  .shots{grid-template-columns:1fr 1fr}
+  .shots li:last-child{grid-column:1/-1}
+  .shots li:last-child img{aspect-ratio:16/10}
+  .single{grid-template-columns:1fr}
+  .single img{max-width:260px}
+  .contact dl,.facts{grid-template-columns:76px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="mark" href="#" data-home aria-label="Bruce Liu, home">&lt;BL/&gt;</a>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/brucelikeeat" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/bruce-liu-brucelikeeat" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ Home ============ -->
+    <section class="view" id="v-home" aria-labelledby="h-home">
+      <div class="intro">
+        <h1 id="h-home" tabindex="-1">Bruce Liu</h1>
+        <p>Computer engineering at UBC, in Vancouver. I work on chips, boards, and the firmware between them.</p>
+      </div>
+
+      <div>
+        <p class="label">Projects</p>
+        <ul class="list" id="list"></ul>
+      </div>
+
+      <div class="contact" aria-labelledby="h-contact">
+        <p class="label" id="h-contact">Contact</p>
+        <p style="margin:0;font-size:15px">Open to co-op roles from May 2027.</p>
+        <dl>
+          <dt>Email</dt><dd><span id="email">bruceliu1223@gmail.com</span><button class="copy" id="copy" type="button">Copy</button></dd>
+          <dt>LinkedIn</dt><dd><a href="https://linkedin.com/in/bruce-liu-brucelikeeat" target="_blank" rel="noopener">bruce-liu-brucelikeeat</a></dd>
+          <dt>GitHub</dt><dd><a href="https://github.com/brucelikeeat" target="_blank" rel="noopener">brucelikeeat</a></dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ UBC Sailbot ============ -->
+    <article class="view" id="v-sailbot" data-project hidden aria-labelledby="h-sailbot">
+      <div class="p-head">
+        <h1 id="h-sailbot" tabindex="-1">UBC Sailbot</h1>
+        <dl class="facts">
+          <dt>Role</dt><dd>Firmware engineer, drive team</dd>
+          <dt>When</dt><dd>Since January 2025</dd>
+          <dt>Now</dt><dd><span class="status">Bringing up version two of the motor-controller board</span></dd>
+        </dl>
+      </div>
+      <div class="body">
+        <h2>The FOC motor-controller board</h2>
+        <p>I assembled and debugged the first version of our field-oriented-control motor-controller board. Its buck converter never came up, so I'm now designing and bringing up the second version.</p>
+      </div>
+      <figure class="shots">
+        <ol>
+          <li><img src="assets/paste.webp" width="1200" height="1100" alt="Gloved hands spreading solder paste through a purple stencil" loading="lazy" decoding="async"><span class="n">1</span><span class="c">Solder paste, through a stencil, so every pad gets the same thin layer.</span></li>
+          <li><img src="assets/scope.webp" width="960" height="1200" alt="The bare board under a digital microscope, pads covered in paste" loading="lazy" decoding="async"><span class="n">2</span><span class="c">Checked under the microscope before any part goes down.</span></li>
+          <li><img src="assets/oven.webp" width="1029" height="1200" alt="The populated board on the tray of an infrared reflow oven" loading="lazy" decoding="async"><span class="n">3</span><span class="c">Into the reflow oven, where the parts settle into place.</span></li>
+        </ol>
+      </figure>
+      <div class="body">
+        <h2>Mast-angle encoder firmware</h2>
+      </div>
+      <figure class="single">
+        <img src="assets/encoder.webp" width="750" height="1000" alt="The mast-angle encoder mounted on an aluminium test rig" loading="lazy" decoding="async">
+        <p>Before the board, I wrote the firmware for the wingsail's mast-angle encoder. Frames arrive over UART, and the angle goes out on the CAN bus every 100&nbsp;ms.</p>
+      </figure>
+    </article>
+
+    <!-- ============ Programmable I/O chip ============ -->
+    <article class="view" id="v-io-chip" data-project hidden aria-labelledby="h-io-chip">
+      <div class="p-head">
+        <h1 id="h-io-chip" tabindex="-1">Programmable I/O chip</h1>
+        <dl class="facts">
+          <dt>For</dt><dd>Jane Street tape-out competition</dd>
+          <dt>Team</dt><dd>Four people</dd>
+          <dt>When</dt><dd>Since September 2026</dd>
+          <dt>Now</dt><dd><span class="status">Writing the UART transmit program</span></dd>
+        </dl>
+      </div>
+      <div class="body">
+        <p>Four small state machines that run their own instruction set, so the same die can speak UART, SPI or I2C as firmware after tape-out.</p>
+      </div>
+      <figure>
+        <div class="die" role="img" aria-label="Drawing of the chip: four state machines around a shared block, ringed by I/O pads">
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <g fill="var(--line)">
+              <rect x="70" y="20" width="14" height="10"/><rect x="104" y="20" width="14" height="10"/><rect x="138" y="20" width="14" height="10"/><rect x="172" y="20" width="14" height="10"/><rect x="206" y="20" width="14" height="10"/><rect x="240" y="20" width="14" height="10"/><rect x="274" y="20" width="14" height="10"/><rect x="308" y="20" width="14" height="10"/>
+              <rect x="70" y="270" width="14" height="10"/><rect x="104" y="270" width="14" height="10"/><rect x="138" y="270" width="14" height="10"/><rect x="172" y="270" width="14" height="10"/><rect x="206" y="270" width="14" height="10"/><rect x="240" y="270" width="14" height="10"/><rect x="274" y="270" width="14" height="10"/><rect x="308" y="270" width="14" height="10"/>
+              <rect x="40" y="62" width="10" height="14"/><rect x="40" y="102" width="10" height="14"/><rect x="40" y="142" width="10" height="14"/><rect x="40" y="182" width="10" height="14"/><rect x="40" y="222" width="10" height="14"/>
+              <rect x="350" y="62" width="10" height="14"/><rect x="350" y="102" width="10" height="14"/><rect x="350" y="142" width="10" height="14"/><rect x="350" y="182" width="10" height="14"/><rect x="350" y="222" width="10" height="14"/>
+            </g>
+            <rect x="60" y="40" width="280" height="220" fill="var(--bg)"/>
+            <g fill="var(--surface)" stroke="var(--line)"><rect x="76" y="56" width="116" height="80"/><rect x="208" y="56" width="116" height="80"/><rect x="76" y="164" width="116" height="80"/><rect x="208" y="164" width="116" height="80"/></g>
+            <rect x="182" y="140" width="36" height="20" fill="var(--ink)"/>
+            <circle cx="320" cy="252" r="3" fill="var(--accent)"/>
+            <g font-family="Geist Mono, ui-monospace, monospace" font-size="11" fill="var(--quiet)"><text x="88" y="76">SM0</text><text x="220" y="76">SM1</text><text x="88" y="184">SM2</text><text x="220" y="184">SM3</text></g>
+          </svg>
+        </div>
+        <figcaption>Four state machines (SM0 to SM3) around shared logic, ringed by I/O pads.</figcaption>
+      </figure>
+    </article>
+
+    <!-- ============ SIMT accelerator ============ -->
+    <article class="view" id="v-simt" data-project hidden aria-labelledby="h-simt">
+      <div class="p-head">
+        <h1 id="h-simt" tabindex="-1">SIMT-style matrix accelerator</h1>
+        <dl class="facts">
+          <dt>Team</dt><dd>Bruce Liu, <a href="https://www.linkedin.com/in/pouyahatami/" target="_blank" rel="noopener">Pouya Hatami</a>, <a href="https://www.linkedin.com/in/alisha-ss/" target="_blank" rel="noopener">Alisha Siddiqui</a></dd>
+          <dt>Hardware</dt><dd>Terasic DE1-SoC board (Intel Cyclone V FPGA)</dd>
+          <dt>Tools</dt><dd>SystemVerilog, ModelSim, Quartus, Python</dd>
+          <dt>When</dt><dd>2026</dd>
+          <dt>Code</dt><dd><a href="https://github.com/brucelikeeat/SIMT-style-matrix-accelerator" target="_blank" rel="noopener">GitHub repository</a></dd>
+          <dt>Now</dt><dd><span class="status">Building a Monte Carlo option pricer on top of it</span></dd>
+        </dl>
+      </div>
+
+      <div class="body">
+        <p class="lede">A small GPU-style chip design that multiplies matrices. Four hardware cores split the work and share the same on-chip memory, so they have to take turns. It runs on a real FPGA board, and it's the first step toward a programmable GPU.</p>
+
+        <h2>What it does</h2>
+        <p>Matrix multiplication is the core operation behind graphics, simulation and machine learning. Every output value is independent of the others: <span class="code">C[row][col]</span> is the sum of <span class="code">A[row][k] × B[k][col]</span> over <span class="code">k</span>. That makes it a natural job to split across many small workers running the same steps on different data, which is the idea behind SIMT (single instruction, multiple threads) on GPUs.</p>
+        <p>We wrote every part of the accelerator by hand in SystemVerilog. The only vendor IP is the board's on-chip block RAM, kept outside the accelerator so the design itself doesn't depend on one FPGA vendor.</p>
+
+        <h2>Result</h2>
+        <ul class="ticks">
+          <li>A 4 × 4 integer matrix multiply runs on the DE1-SoC board. When it finishes, the four seven-segment displays spell <b>DONE</b>.</li>
+          <li>We read the output matrix straight out of the board's memory with Quartus's In-System Memory Content Editor. All 16 values matched our golden model.</li>
+          <li>The same design passes a full-system simulation and a second simulation that uses the real memory timing of the board.</li>
+        </ul>
+      </div>
+
+      <figure class="wide">
+        <img src="assets/simt-readback.webp" width="1240" height="698" alt="Quartus In-System Memory Content Editor showing the 16 words of matrix C, decoded below as A times B, where A and B are both the numbers 1 to 16 in a 4 by 4 grid, giving 90, 100, 110, 120 in the first row and 426, 484, 542, 600 in the last" loading="lazy" decoding="async">
+        <figcaption>Matrix C read back live from the FPGA's memory. Each boxed 16-bit word is one output value, and all 16 match the golden model.</figcaption>
+      </figure>
+
+      <div class="body">
+        <h2>How it works</h2>
+      </div>
+      <figure class="wide diagram">
+        <img src="assets/simt-architecture.svg" width="780" height="460" alt="Architecture: the board top level holds board I/O and gpu_top. Inside gpu_top, a dispatcher feeds four cores. All four cores reach matrix memory through three round-robin arbiters: one for reading A, one for reading B, one for writing C." loading="lazy" decoding="async">
+        <figcaption>Four cores share one read port for A, one for B and one write port for C, each guarded by a round-robin arbiter.</figcaption>
+      </figure>
+      <div class="body">
+        <dl class="parts">
+          <div><dt>Dispatcher</dt><dd>Splits the output matrix into blocks and hands each block to the first free core, using a valid/ready handshake. For a 4 × 4 result that is 16 values in 8 blocks of two, so each of the four cores runs about twice.</dd></div>
+          <div><dt>Core</dt><dd>One scheduler and two "threads". A thread here is a small piece of hardware that owns one output value: it works out its memory addresses and keeps a running sum.</dd></div>
+          <div><dt>Scheduler</dt><dd>An eight-state finite state machine in each core. For every <span class="code">k</span> and every thread it requests one value of A and one of B, waits for both, then triggers a multiply-add. At the end it writes the results to C.</dd></div>
+          <div><dt>Multiply-add (FMA)</dt><dd>Computes <span class="code">a × b + c</span> in one clock cycle on 16-bit integers.</dd></div>
+          <div><dt>Arbiters</dt><dd>Four cores, but only one memory port for each matrix. Each cycle a round-robin arbiter grants one waiting core and moves its pointer on, so no core waits forever. A core that loses keeps its request up and stalls. Counters record every grant and every stalled cycle, so the contention can be measured rather than hidden.</dd></div>
+        </dl>
+
+        <h2>The bug that taught us the most</h2>
+        <p>Everything passed in simulation, but on the board every value in matrix C came out wrong.</p>
+        <p>The cause was one clock cycle. Our simulation memory returned data one cycle after a read was granted. The real block RAM on the FPGA registers both the address and the output, so it takes two cycles. Each core was picking up the data one cycle too early, which corrupted every result in the same way.</p>
+        <p>The fix was to make the delay a parameter. The arbiter now passes each grant through a short shift register, <span class="code">BRAM_LATENCY</span> cycles long, before telling the core its data is ready: 1 in simulation, 2 on the board. We also added a test that uses the real memory's timing, so a mismatch like this shows up before we reach hardware.</p>
+
+        <h2>Other details we had to get right</h2>
+        <ul>
+          <li><b>Handing out work without double-booking a core.</b> When a core finishes and is immediately given a new block, its "done" signal is still high for one cycle. Without a guard, the dispatcher would read that as the new block finishing and give the core a third one. The dispatcher now ignores "done" from a core it is starting that same cycle, and the scheduler forces "done" low the moment a new start arrives.</li>
+          <li><b>Operands that arrive at different times.</b> A and B have separate arbiters, so a core can get A in one cycle and B several cycles later. The scheduler tracks which requests are in flight so it doesn't ask twice, and the core latches each value as it arrives, because the shared memory output is only valid for one cycle.</li>
+          <li><b>Scaling past two cores.</b> Our first version gave each core its own memory port, which stopped working past two cores. The current version shares one port per matrix across all four cores.</li>
+        </ul>
+
+        <h2>How we checked it</h2>
+        <ul>
+          <li>Unit testbenches for the multiply-add, threads, dispatcher and arbiters.</li>
+          <li>A full-system testbench that runs the whole 4 × 4 multiply, checks every output against a golden model, checks that exactly 16 writes happen, and prints how often each core was granted or stalled.</li>
+          <li>A second system testbench that uses the Quartus memory models, so the timing matches the board.</li>
+          <li>On the board, reading the result straight out of memory and comparing it with the golden model.</li>
+        </ul>
+
+        <h2>My part</h2>
+        <ul>
+          <li>The first shared-memory version: a memory controller and dual-port block RAM in the top level, plus scheduler changes. This moved the design from one memory port per core toward shared ports, and the round-robin arbiters later took its place.</li>
+          <li>Early building blocks from our first attempt, which was based on an instruction set: a register file, an instruction decoder and the multiply-add unit.</li>
+          <li>The random number generator for the next stage, the Monte Carlo pricer (below), with its testbench.</li>
+          <li>The project README.</li>
+        </ul>
+
+        <h2>What I learned</h2>
+        <ul>
+          <li>Passing simulation isn't proof that the hardware works. A simulation is only as good as its models, and the memory's timing has to match the real part.</li>
+          <li>Most of the work in a parallel design is the shared resources. The arithmetic was the easy part; deciding who gets the memory, and what everyone else does while they wait, was the hard part.</li>
+          <li>Handshake bugs live in single cycles. Thinking about what every signal looks like on the exact cycle when two events overlap is how we found the dispatcher bug.</li>
+          <li>Making a problem measurable helps you reason about it. Counting stalls turned "the cores are fighting over memory" from a guess into a number we could look at.</li>
+          <li>Writing a golden model first, then checking the hardware against it at every level, made each bug much faster to pin down.</li>
+        </ul>
+
+        <h2>What's next</h2>
+        <p>We're using the accelerator as the base for a hardware Monte Carlo pricer for European call options. It simulates many random futures for a stock price and averages the payoff.</p>
+        <ul>
+          <li><b>Random numbers (done, my part).</b> An LFSR113 generator: four small linear-feedback shift registers XOR-ed together, which repeats only after about 2<sup>113</sup> draws. It uses only shifts and XORs, so it takes no multiplier blocks on the FPGA and produces one new 32-bit number every clock cycle.</li>
+          <li><b>Golden reference (done).</b> A Python model that checks the simulated price against the exact Black-Scholes formula and against put-call parity. It also measures how far the inputs can be clipped and how few fractional bits they can use before the price drifts, which sets the fixed-point sizes for the hardware.</li>
+          <li><b>Next in hardware.</b> Turning uniform random numbers into normally distributed ones (Box-Muller), the stock-price update, and the payoff sum.</li>
+          <li><b>After that.</b> A small instruction set and a programmable core, then a true SIMT core with a shared program counter, a register file for each thread and an active mask. Then running the matrix multiply as a program instead of fixed hardware.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ============ RISC-V ============ -->
+    <article class="view" id="v-riscv" data-project hidden aria-labelledby="h-riscv">
+      <div class="p-head">
+        <h1 id="h-riscv" tabindex="-1">Single-cycle RISC-V CPU</h1>
+        <dl class="facts">
+          <dt>Language</dt><dd>SystemVerilog</dd>
+          <dt>When</dt><dd>2025</dd>
+        </dl>
+      </div>
+      <div class="body">
+        <p>An RV32I processor, verified with a self-checking testbench in ModelSim and run on an FPGA.</p>
+      </div>
+    </article>
+
+    <!-- ============ Research ============ -->
+    <article class="view" id="v-research" data-project hidden aria-labelledby="h-research">
+      <div class="p-head">
+        <h1 id="h-research" tabindex="-1">Fixed-point Kalman filter research</h1>
+        <dl class="facts">
+          <dt>With</dt><dd>Prof. Ivanov, UBC</dd>
+          <dt>Now</dt><dd><span class="status">Joining the group</span></dd>
+        </dl>
+      </div>
+      <div class="body">
+        <p>I'm joining Prof. Ivanov's group to study how few bits a fixed-point Kalman filter needs for adaptive reliability testing.</p>
+      </div>
+    </article>
+
+    <!-- ============ CSA website ============ -->
+    <article class="view" id="v-csa-website" data-project hidden aria-labelledby="h-csa-website">
+      <div class="p-head">
+        <h1 id="h-csa-website" tabindex="-1">CSA website</h1>
+        <dl class="facts">
+          <dt>For</dt><dd>UBC Chinese Student Association, where I'm the athletics executive</dd>
+          <dt>Stack</dt><dd>React and TypeScript</dd>
+        </dl>
+      </div>
+      <div class="body">
+        <p>I built the frontend of the association's website.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <span>Bruce Liu</span>
+    <span>Vancouver, BC</span>
+  </footer>
+</div>
+
+<script>
+(()=>{
+  // the project list, in order; each id matches a view (#sailbot, #io-chip …)
+  const PROJECTS=[
+    {id:'sailbot',     t:'UBC Sailbot',                        s:'Motor-controller board and encoder firmware',      y:'2025–'},
+    {id:'io-chip',     t:'Programmable I/O chip',              s:'Jane Street tape-out competition',                y:'2026–'},
+    {id:'simt',        t:'SIMT-style matrix accelerator',      s:'Four cores sharing memory, running on an FPGA',   y:'2026'},
+    {id:'riscv',       t:'Single-cycle RISC-V CPU',            s:'RV32I in SystemVerilog',                          y:'2025'},
+    {id:'research',    t:'Fixed-point Kalman filter research', s:'With Prof. Ivanov at UBC',                        y:'2026–'},
+    {id:'csa-website', t:'CSA website',                        s:'Frontend in React and TypeScript',                y:''}
+  ];
+  const list=document.getElementById('list');
+  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="s">${p.s}</span><span class="y">${p.y}</span></a></li>`).join('');
+
+  // previous / next at the foot of each project
+  PROJECTS.forEach((p,i)=>{
+    const v=document.getElementById('v-'+p.id), prev=PROJECTS[i-1], next=PROJECTS[i+1];
+    const nav=document.createElement('nav'); nav.className='next'; nav.setAttribute('aria-label','More projects');
+    nav.innerHTML=(prev?`<a href="#${prev.id}"><span>← Previous</span><b>${prev.t}</b></a>`:`<a href="#"><span>←</span><b>All projects</b></a>`)
+                 +(next?`<a class="r" href="#${next.id}"><span>Next →</span><b>${next.t}</b></a>`:`<a class="r" href="#"><span>Back to</span><b>All projects</b></a>`);
+    v.appendChild(nav);
+    const back=document.createElement('a'); back.className='back'; back.href='#'; back.textContent='← All projects'; v.prepend(back);
+  });
+
+  const views=[...document.querySelectorAll('.view')];
+  let first=true;
+  function show(){
+    const id=location.hash.slice(1), p=PROJECTS.find(x=>x.id===id);
+    const target=document.getElementById(p?'v-'+p.id:'v-home');
+    views.forEach(v=>{ v.hidden=v!==target; v.classList.remove('enter'); });
+    void target.offsetWidth; target.classList.add('enter');
+    document.title=p?`${p.t} · Bruce Liu`:'Bruce Liu';
+    if(!first){ window.scrollTo(0,0); const h=target.querySelector('h1'); h&&h.focus({preventScroll:true}); }
+    first=false;
+  }
+  addEventListener('hashchange',show); show();
+
+  // copy email
+  const btn=document.getElementById('copy'), email=document.getElementById('email');
+  btn.addEventListener('click',()=>{
+    const done=()=>{ btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',1600); };
+    const pick=()=>{ const r=document.createRange(); r.selectNodeContents(email); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selected'; setTimeout(()=>btn.textContent='Copy',1600); };
+    try{ navigator.clipboard.writeText(email.textContent).then(done,pick); }catch(_){ pick(); }
+  });
+})();
+</script>
+
+</body>
+</html>
