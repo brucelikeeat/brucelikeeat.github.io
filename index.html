@@ -624,22 +624,16 @@ figcaption{font-size:13px;color:var(--quiet)}
 })();
 </script>
 
-<!-- ===== Mochi: a nerdy shiba who sits in the corner and shows people around ===== -->
+<!-- ===== Mochi: a nerdy shiba who sits in the corner ===== -->
 <style>
 .dog{position:fixed;z-index:20;right:max(12px, calc(env(safe-area-inset-right, 0px) + 16px));bottom:calc(env(safe-area-inset-bottom, 0px) + 6px);width:150px;height:150px;pointer-events:none}
 .dog-hit{position:absolute;left:22%;right:8%;top:8%;bottom:2%;pointer-events:auto;border:0;padding:0;background:none;cursor:pointer;border-radius:40%;-webkit-tap-highlight-color:transparent}
 .dog-hit:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .dog svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
-.dog-say{position:absolute;right:62%;bottom:78%;width:max-content;max-width:min(250px, 64vw);pointer-events:auto;font:500 13.5px/1.4 var(--sans);color:var(--ink);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 8px 24px -10px rgba(0,0,0,.25);padding:9px 12px;border-radius:14px 14px 4px 14px;text-decoration:none;opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1.2),visibility 0s linear .3s}
-.dog-say.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1.2)}
-.dog-say .go{display:block;margin-top:3px;font-size:12.5px;color:var(--accent)}
-a.dog-say[href]:hover .go{text-decoration:underline;text-underline-offset:2px}
-.dog .zz{font:500 14px/1 var(--sans);fill:var(--quiet)}
-@media (max-width:700px){ .dog{width:100px;height:100px;right:max(8px, env(safe-area-inset-right, 0px))} .dog-say{font-size:13px;bottom:86%} }
-@media print{.dog{display:none}}
+a.dog .zz{font:500 14px/1 var(--sans);fill:var(--quiet)}
+@media (max-width:700px){ .dog{width:100px;height:100px;right:max(8px, env(safe-area-inset-right, 0px))} @media print{.dog{display:none}}
 </style>
 <div class="dog" id="dog">
-  <a class="dog-say" id="dogSay" tabindex="-1"></a>
   <svg viewBox="0 0 220 220" aria-hidden="true">
     <defs>
       <radialGradient id="dgFur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#EBA764"/><stop offset=".65" stop-color="#D88C45"/><stop offset="1" stop-color="#BE7533"/></radialGradient>
@@ -702,7 +696,7 @@ a.dog-say[href]:hover .go{text-decoration:underline;text-underline-offset:2px}
       <g id="dHeart" opacity="0"><path d="M150 40 c -6 -10, -22 -2, -12 10 l 12 12 l 12 -12 c 10 -12, -6 -20, -12 -10 z" fill="#E0442E"/></g>
     </g>
   </svg>
-  <button class="dog-hit" id="dogHit" type="button" aria-label="Mochi, Bruce's dog. Pet her for a tip"></button>
+  <button class="dog-hit" id="dogHit" type="button" aria-label="Mochi, Bruce's dog. Pet her"></button>
 </div>
 <script>
 (()=>{
@@ -710,56 +704,8 @@ a.dog-say[href]:hover .go{text-decoration:underline;text-underline-offset:2px}
   const $=id=>document.getElementById(id);
   const tail=$('dTail'), head=$('dHead'), chest=$('dChest'), earL=$('dEarL'), earR=$('dEarR'), eyeL=$('dEyeL'), eyeR=$('dEyeR'),
         shut=$('dEyesShut'), eyes=$('dEyes'), tongue=$('dTongue'), zz=$('dZz'), heart=$('dHeart'), bow=$('dBow'), body=$('dBody'),
-        glasses=$('dGlasses'), say=$('dogSay'), hit=$('dogHit');
+        glasses=$('dGlasses'), hit=$('dogHit');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ---- what Mochi says: every line is true, and most point somewhere useful ----
-  const HOME=[
-    {t:"Hi! I'm Mochi. Bruce built everything on this page."},
-    {t:"Psst. His I/O chip learns new protocols from firmware.",go:'#io-chip',label:'See the chip'},
-    {t:"He tracked a bug down to one clock cycle. I'm still looking for my ball.",go:'#simt',label:'Read the story'},
-    {t:"He's bringing up version two of a motor-controller board right now.",go:'#sailbot',label:'See the board'},
-    {t:"Bruce is open to co-op from May 2027. Just saying.",go:'contact',label:'Get in touch'},
-    {t:"I read the datasheets so he doesn't have to. Kidding. He reads them all.",go:'#io-chip',label:'See what he built'},
-    {t:"He proved 19 properties about his state machine. I can prove I'm a good dog.",go:'#io-chip',label:'See the proofs'},
-    {t:"Pick a project. I'll wait right here."}
-  ];
-  const PROJ={
-    'sailbot':[{t:"He solders parts smaller than my nose."},{t:"Version one's power supply never came up. Version two is his fix."}],
-    'io-chip':[{t:"19 properties, all formally proven. Very good boy."},{t:"Same chip, new protocol. Only the firmware changes."}],
-    'simt':[{t:"Four cores share one memory. They take turns. Like treats."},{t:"Passed in simulation, wrong on the board. He found out why."}],
-    'riscv':[{t:"A whole CPU, one instruction per clock. I do one nap per clock."}],
-    'research':[{t:"He's finding how few bits a filter needs. I need zero bits. Just snacks."}],
-    'csa-website':[{t:"Real students use this one.",go:'https://ubcxcsa.com/',label:'ubcxcsa.com'}]
-  };
-  const NEXT={t:"Like this one? There's another project just below.",go:'next',label:'Next project'};
-  const CONTACT={t:"That's his email. He'd love to hear from you."};
-  const PET=[{t:"Woof! (That means 'hire Bruce'.)",go:'contact',label:'His email'},{t:"Hehe. Again!"},{t:"*adjusts glasses*"},{t:"His email is at the bottom of the home page.",go:'contact',label:'Take me there'}];
-  const cnt={home:0,pet:0};
-
-  let sayUntil=0, nextTalk=performance.now()+2600, lastLine='';
-  function speak(line,{polite=false,ms=5200}={}){
-    if(!line) return; if(line.t===lastLine&&performance.now()<sayUntil) return; lastLine=line.t;
-    say.textContent=line.t; say.removeAttribute('target'); say.removeAttribute('href');
-    if(line.go){ const g=document.createElement('span'); g.className='go'; g.textContent=(line.label||'Show me')+' →'; say.append(g);
-      let href='#';
-      if(line.go==='next'){ const n=document.querySelector('.view:not([hidden]) .next a.r'); href=n?n.getAttribute('href'):'#'; }
-      else if(line.go!=='contact') href=line.go;
-      say.href=href; if(/^https?:/.test(href)){ say.target='_blank'; say.rel='noopener'; } }
-    say.dataset.go=line.go||''; say.tabIndex=line.go?0:-1;
-    say.setAttribute('aria-live',polite?'polite':'off');
-    say.classList.add('on'); sayUntil=performance.now()+ms; nextTalk=performance.now()+ms+8000+Math.random()*7000;
-    happyT=1.3;
-  }
-  say.addEventListener('click',e=>{ const g=say.dataset.go;
-    if(!g){ e.preventDefault(); return; }
-    if(g==='contact'){ e.preventDefault(); const go=()=>{ const c=document.querySelector('.contact'); if(c) c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}); };
-      if(location.hash){ location.hash=''; setTimeout(go,80); } else go(); }
-    say.classList.remove('on'); });
-  const view=()=>{ const id=location.hash.slice(1); return PROJ[id]?id:'home'; };
-  const used={};
-  function pickLine(){ const v=view(); if(v==='home') return HOME[cnt.home++%HOME.length];
-    const pool=PROJ[v].concat([NEXT]); used[v]=used[v]||0; return pool[used[v]++%pool.length]; }
 
   // ---- springs for every moving part ----
   const S=(k,c)=>({x:0,v:0,t:0,k,c});
@@ -771,23 +717,13 @@ a.dog-say[href]:hover .go{text-decoration:underline;text-underline-offset:2px}
   addEventListener('scroll',()=>{ lastMove=performance.now(); if(mood==='sleep') wake(); },{passive:true});
   function setMood(m,secs){ mood=m; moodUntil=performance.now()/1000+secs; }
   function wake(){ setMood('happy',1.4); sp.earL.v-=18; sp.earR.v-=18; }
-  hit.addEventListener('click',()=>{ if(mood==='sleep'){ wake(); speak({t:"…woof? I was reading."},{polite:true}); return; }
-    setMood('happy',2.2); sp.hop.v-=9; heartT=0; sp.earL.v-=25; sp.earR.v+=25; speak(PET[cnt.pet++%PET.length],{polite:true}); });
+  hit.addEventListener('click',()=>{ if(mood==='sleep'){ wake(); return; }
+    setMood('happy',2.2); sp.hop.v-=9; heartT=0; sp.earL.v-=25; sp.earR.v+=25; });
   hit.addEventListener('pointerenter',()=>{ if(mood!=='sleep') wagAmp=16; });
   hit.addEventListener('pointerleave',()=>{ wagAmp=6; });
-  let lastCard=null;
-  document.addEventListener('pointerover',e=>{ const a=e.target.closest&&e.target.closest('.list a'); if(!a||a===lastCard) return; lastCard=a;
-    const id=a.getAttribute('href').slice(1); if(!PROJ[id]) return;
-    speak(HOME.find(h=>h.go==='#'+id)||Object.assign({},PROJ[id][0],{go:'#'+id,label:'Open it'})); });
-  addEventListener('hashchange',()=>{ lastCard=null; nextTalk=performance.now()+1800; say.classList.remove('on'); });
-  const contact=document.querySelector('.contact');
-  if(contact&&'IntersectionObserver' in window){ let saidC=false; new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting&&!saidC&&view()==='home'){ saidC=true; speak(CONTACT); } }); },{threshold:.6}).observe(contact); }
-
   let last=performance.now();
   function frame(now){
     const dt=Math.min(0.05,(now-last)/1000); last=now; const t=(now-t0)/1000, ts=now/1000;
-    if(now>sayUntil && say.classList.contains('on')) say.classList.remove('on');
-    if(now>nextTalk && now>sayUntil && mood!=='sleep') speak(pickLine());
     if(mood!=='idle' && ts>moodUntil) mood='idle';
     if(mood==='idle' && now-lastMove>25000) setMood('sleep',1e9);
     happyT=Math.max(0,happyT-dt);
