@@ -29,17 +29,19 @@
   --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --col:680px;
+  --col-home:1000px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark } }
 :root[data-theme="dark"]{ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark }
 
 *,*::before,*::after{box-sizing:border-box}
+body[data-view="home"] .page{max-width:var(--col-home)}
 html{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
-.page{max-width:var(--col);margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:56px;min-height:100vh}
+.page{max-width:var(--col);transition:max-width .3s ease;margin:0 auto;padding-block:40px 64px;display:flex;flex-direction:column;gap:56px;min-height:100vh}
 
 /* top bar */
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px}
@@ -59,17 +61,16 @@ a{color:inherit}
 h1{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;margin:0;text-wrap:balance}
 .intro p{margin:0;color:var(--quiet);max-width:52ch}
 .label{font-size:13px;color:var(--quiet);margin:0 0 6px}
-.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.list li{border-bottom:1px solid var(--line)}
-.list a{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:4px 20px;padding:16px 0;text-decoration:none;align-items:center}
-.list .th{grid-row:1 / span 2;width:128px;height:96px;object-fit:cover;border-radius:6px;background:var(--surface);display:block;box-shadow:0 0 0 1px var(--line);transition:transform .25s ease}
-@media (hover:hover){ .list a:hover .th{transform:scale(1.02)} }
-.list .t{grid-column:2;align-self:end;font-size:17px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
+.list a{display:flex;flex-direction:column;gap:12px;text-decoration:none;border-radius:12px}
+.list .th{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--surface);display:block;box-shadow:0 0 0 1px var(--line);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
+.list .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.list .t{font-size:18px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
 .list .t .arr{color:var(--quiet);transition:transform .2s ease,color .2s ease;font-size:15px}
-.list .s{grid-column:2;align-self:start;color:var(--quiet);font-size:15px;min-width:0}
-.list .y{grid-column:3;grid-row:1 / span 2;font-family:var(--mono);font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (hover:hover){ .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
-
+.list .s{color:var(--quiet);font-size:15px;margin-top:-6px}
+.list .y{font-family:var(--mono);font-size:13px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (hover:hover){ .list a:hover .th{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line),0 14px 32px -12px rgba(0,0,0,.25)} .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
+@media (max-width:700px){ .list{grid-template-columns:1fr;gap:32px} }
 .contact{display:flex;flex-direction:column;gap:14px}
 .contact dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:10px 16px;font-size:15px}
 .contact dt{color:var(--quiet)}
@@ -134,10 +135,6 @@ figcaption{font-size:13px;color:var(--quiet)}
 .next .r{text-align:right;margin-left:auto}
 
 @media (max-width:560px){
-  .list a{grid-template-columns:96px minmax(0,1fr);gap:2px 14px}
-  .list .th{width:96px;height:72px}
-  .list .y{grid-column:2;grid-row:auto;align-self:start}
-  .list .s{font-size:14px}
   .page{padding-block:24px 48px;gap:44px}
   h1{font-size:24px}
   .shots{grid-template-columns:1fr 1fr}
@@ -591,7 +588,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'csa-website', t:'CSA website',                        s:'Frontend in React and TypeScript',                y:''}
   ];
   const list=document.getElementById('list');
-  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="640" height="480" alt="" loading="lazy" decoding="async"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="s">${p.s}</span><span class="y">${p.y}</span></a></li>`).join('');
+  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><span class="meta"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="y">${p.y}</span></span><span class="s">${p.s}</span></a></li>`).join('');
 
   // previous / next at the foot of each project
   PROJECTS.forEach((p,i)=>{
@@ -609,6 +606,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     const id=location.hash.slice(1), p=PROJECTS.find(x=>x.id===id);
     const target=document.getElementById(p?'v-'+p.id:'v-home');
     views.forEach(v=>{ v.hidden=v!==target; v.classList.remove('enter'); });
+    document.body.dataset.view=p?'project':'home';
     void target.offsetWidth; target.classList.add('enter');
     document.title=p?`${p.t} · Bruce Liu`:'Bruce Liu';
     if(!first){ window.scrollTo(0,0); const h=target.querySelector('h1'); h&&h.focus({preventScroll:true}); }
@@ -623,6 +621,155 @@ figcaption{font-size:13px;color:var(--quiet)}
     const pick=()=>{ const r=document.createRange(); r.selectNodeContents(email); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selected'; setTimeout(()=>btn.textContent='Copy',1600); };
     try{ navigator.clipboard.writeText(email.textContent).then(done,pick); }catch(_){ pick(); }
   });
+})();
+</script>
+
+<!-- ===== Mochi the shiba: sits at the side of the page ===== -->
+<style>
+.dog{position:fixed;z-index:20;right:max(16px, calc(env(safe-area-inset-right, 0px) + 20px));bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);width:150px;height:150px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dog svg{width:100%;height:100%;display:block;overflow:visible}
+.dog:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
+.dog .bubble{position:absolute;right:58%;top:-6px;font:500 13px/1 var(--sans);color:var(--ink);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.08);padding:7px 10px;border-radius:12px 12px 2px 12px;opacity:0;transform:translateY(6px) scale(.9);transition:opacity .25s ease,transform .25s ease;pointer-events:none;white-space:nowrap}
+.dog .bubble.on{opacity:1;transform:none}
+.dog .zz{font:500 14px/1 var(--sans);fill:var(--quiet)}
+@media (max-width:760px){ .dog{width:96px;height:96px;right:max(10px, env(safe-area-inset-right, 0px));bottom:calc(env(safe-area-inset-bottom, 0px) + 6px)} }
+@media print{.dog{display:none}}
+</style>
+<button class="dog" id="dog" type="button" aria-label="Mochi the shiba. Pet her">
+  <span class="bubble" id="dogBubble" aria-live="polite"></span>
+  <svg viewBox="0 0 220 220" aria-hidden="true">
+    <defs>
+      <radialGradient id="dgFur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#E7A15C"/><stop offset=".6" stop-color="#D3863F"/><stop offset="1" stop-color="#B46A2C"/></radialGradient>
+      <radialGradient id="dgFurHead" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#EDAA66"/><stop offset=".65" stop-color="#D88B45"/><stop offset="1" stop-color="#B9702F"/></radialGradient>
+      <linearGradient id="dgCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1E3"/><stop offset="1" stop-color="#EBD7BE"/></linearGradient>
+      <radialGradient id="dgEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4A2E1F"/><stop offset=".7" stop-color="#1E120C"/><stop offset="1" stop-color="#0E0806"/></radialGradient>
+      <filter id="dgFuzz" filterUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+    </defs>
+    <ellipse id="dShadow" cx="128" cy="207" rx="62" ry="7" fill="#000" opacity=".12"/>
+    <g id="dBody">
+      <!-- tail -->
+      <g id="dTail">
+        <path d="M160 152 C 196 146, 200 104, 172 98 C 150 94, 146 120, 166 124" fill="none" stroke="url(#dgFur)" stroke-width="20" stroke-linecap="round" filter="url(#dgFuzz)"/>
+        <path d="M166 124 C 158 120, 158 108, 170 108" fill="none" stroke="#F6E6D0" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <!-- haunch and back foot -->
+      <ellipse cx="146" cy="168" rx="42" ry="38" fill="url(#dgFur)" filter="url(#dgFuzz)"/>
+      <path d="M126 178 C 136 160, 168 158, 176 182" fill="none" stroke="#B46A2C" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="166" cy="201" rx="20" ry="7.5" fill="url(#dgCream)"/>
+      <!-- chest -->
+      <g id="dChest" style="transform-origin:110px 200px">
+        <ellipse cx="110" cy="150" rx="37" ry="50" fill="url(#dgFur)" filter="url(#dgFuzz)"/>
+        <ellipse cx="100" cy="152" rx="23" ry="38" fill="url(#dgCream)" filter="url(#dgFuzz)"/>
+      </g>
+      <!-- front legs -->
+      <path d="M86 162 C 84 180, 84 192, 86 200 L 100 200 C 101 190, 101 176, 100 162 Z" fill="url(#dgCream)"/>
+      <path d="M108 164 C 107 180, 107 192, 109 200 L 123 200 C 124 190, 124 178, 122 164 Z" fill="url(#dgCream)"/>
+      <ellipse cx="92" cy="201" rx="10" ry="5.5" fill="#F7EBDA"/><ellipse cx="116" cy="201" rx="10" ry="5.5" fill="#F7EBDA"/>
+      <path d="M89 203 v-3 M93 203 v-3 M113 203 v-3 M117 203 v-3" stroke="#D9C2A5" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- collar -->
+      <path d="M78 116 C 92 128, 120 128, 134 114" fill="none" stroke="#C8102E" stroke-width="7" stroke-linecap="round"/>
+      <g id="dTag"><circle cx="106" cy="133" r="5.5" fill="#E7C14A" stroke="#B8932A" stroke-width="1"/></g>
+      <!-- head -->
+      <g id="dHead">
+        <!-- ears -->
+        <g id="dEarL"><path d="M64 70 L 62 32 Q 64 28, 68 31 L 92 58 Z" fill="url(#dgFurHead)" filter="url(#dgFuzz)"/><path d="M68 64 L 67 41 L 84 58 Z" fill="#F2CDB5"/></g>
+        <g id="dEarR"><path d="M108 56 L 128 26 Q 132 23, 134 28 L 136 66 Z" fill="url(#dgFurHead)" filter="url(#dgFuzz)"/><path d="M115 57 L 129 37 L 130 62 Z" fill="#F2CDB5"/></g>
+        <!-- skull -->
+        <ellipse cx="100" cy="88" rx="42" ry="35" fill="url(#dgFurHead)" filter="url(#dgFuzz)"/>
+        <!-- cream cheeks and muzzle -->
+        <path d="M60 96 C 62 118, 86 128, 104 126 C 124 124, 140 114, 141 96 C 128 106, 112 104, 102 100 C 90 104, 72 106, 60 96 Z" fill="url(#dgCream)" filter="url(#dgFuzz)"/>
+        <ellipse cx="80" cy="104" rx="20" ry="14" fill="url(#dgCream)"/>
+        <!-- eyebrow dots -->
+        <ellipse cx="80" cy="76" rx="4.5" ry="3" fill="#F6E6D0"/><ellipse cx="111" cy="74" rx="4.5" ry="3" fill="#F6E6D0"/>
+        <!-- eyes -->
+        <g id="dEyes">
+          <g id="dEyeL" style="transform-origin:80px 88px"><ellipse cx="80" cy="88" rx="6.4" ry="6" fill="url(#dgEye)"/><circle class="dGlint" cx="82.2" cy="85.6" r="2" fill="#fff"/><circle cx="78" cy="90.5" r=".9" fill="#fff" opacity=".7"/></g>
+          <g id="dEyeR" style="transform-origin:111px 86px"><ellipse cx="111" cy="86" rx="6.4" ry="6" fill="url(#dgEye)"/><circle class="dGlint" cx="113.2" cy="83.6" r="2" fill="#fff"/><circle cx="109" cy="88.5" r=".9" fill="#fff" opacity=".7"/></g>
+        </g>
+        <!-- closed eyes (sleep, happy) -->
+        <g id="dEyesShut" opacity="0" stroke="#2A1A10" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M74 89 Q 80 93, 86 89"/><path d="M105 87 Q 111 91, 117 87"/></g>
+        <!-- nose and mouth -->
+        <path d="M60 99 C 60 94, 72 93, 72 98 C 72 103, 66 105, 63 104 C 61 103, 60 101, 60 99 Z" fill="#1B1210"/>
+        <ellipse cx="63.5" cy="97" rx="2.4" ry="1.3" fill="#fff" opacity=".35"/>
+        <path d="M66 104 L 66 108 M 58 108 Q 62 112, 66 108 Q 70 112, 76 108" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round"/>
+        <g id="dTongue" style="transform-origin:68px 109px" transform="scale(1 0)"><path d="M62 109 Q 61 122, 68 123 Q 75 122, 74 109 Z" fill="#E8798A"/><path d="M68 111 V 119" stroke="#C95B6D" stroke-width="1.2"/></g>
+        <!-- blush -->
+        <ellipse cx="92" cy="104" rx="7" ry="3.5" fill="#F29A8A" opacity=".25"/>
+      </g>
+      <g id="dZz" opacity="0"><text class="zz" x="140" y="44">z</text><text class="zz" x="152" y="30" style="font-size:18px">z</text></g>
+      <g id="dHeart" opacity="0"><path d="M150 40 c -6 -10, -22 -2, -12 10 l 12 12 l 12 -12 c 10 -12, -6 -20, -12 -10 z" fill="#E0442E"/></g>
+    </g>
+  </svg>
+</button>
+<script>
+(()=>{
+  const dog=document.getElementById('dog'); if(!dog) return;
+  const $=id=>document.getElementById(id);
+  const tail=$('dTail'), head=$('dHead'), chest=$('dChest'), earL=$('dEarL'), earR=$('dEarR'), eyeL=$('dEyeL'), eyeR=$('dEyeR'),
+        shut=$('dEyesShut'), eyes=$('dEyes'), tongue=$('dTongue'), zz=$('dZz'), heart=$('dHeart'), tag=$('dTag'), body=$('dBody'), bubble=$('dogBubble');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a spring for every moving part, so nothing snaps
+  const S=(k=90,c=14)=>({x:0,v:0,t:0,k,c});
+  const sp={yaw:S(60,11),pitch:S(60,11),tilt:S(40,7),wag:S(120,9),earL:S(160,9),earR:S(160,9),tongue:S(80,12),lid:S(400,30),hop:S(180,12),breath:S(30,8),sleep:S(14,7)};
+  const step=(s,dt)=>{ s.v+=(s.k*(s.t-s.x)-s.c*s.v)*dt; s.x+=s.v*dt; };
+  let mx=null,my=null,lastMove=performance.now(),mood='idle',moodUntil=0,nextBlink=1.5,blinkT=-1,wagPhase=0,wagAmp=6,nextEar=3,nextFidget=6,heartT=-1,t0=performance.now();
+  addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; lastMove=performance.now(); if(mood==='sleep') wake(); },{passive:true});
+  addEventListener('scroll',()=>{ lastMove=performance.now(); if(mood==='sleep') wake(); },{passive:true});
+  function say(txt,ms=1600){ bubble.textContent=txt; bubble.classList.add('on'); clearTimeout(say.t); say.t=setTimeout(()=>bubble.classList.remove('on'),ms); }
+  function setMood(m,secs){ mood=m; moodUntil=performance.now()/1000+secs; }
+  function wake(){ setMood('happy',1.6); sp.earL.v-=18; sp.earR.v-=18; }
+  dog.addEventListener('click',()=>{ if(mood==='sleep'){ wake(); say('…woof?'); return; }
+    setMood('happy',2.4); sp.hop.v-=9; heartT=0; sp.earL.v-=25; sp.earR.v+=25; say(['Woof!','Arf!','*happy wiggle*','Boop'][Math.floor(Math.random()*4)]); });
+  dog.addEventListener('pointerenter',()=>{ if(mood!=='sleep') wagAmp=16; });
+  dog.addEventListener('pointerleave',()=>{ wagAmp=6; });
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now; const t=(now-t0)/1000, ts=now/1000;
+    if(mood!=='idle' && ts>moodUntil) mood='idle';
+    if(mood==='idle' && now-lastMove>22000) setMood('sleep',1e9);
+    // where to look: the pointer, or a slow wander
+    const r=dog.getBoundingClientRect(), cx=r.left+r.width*0.42, cy=r.top+r.height*0.4;
+    let lx=-0.35+Math.sin(t*0.37)*0.25, ly=Math.sin(t*0.23)*0.15;
+    if(mx!=null && now-lastMove<4000){ lx=Math.max(-1,Math.min(1,(mx-cx)/420)); ly=Math.max(-1,Math.min(1,(my-cy)/320)); }
+    const near = mx!=null && Math.hypot(mx-cx,my-cy)<200 && now-lastMove<3000;
+    // targets per mood
+    if(mood==='sleep'){ sp.yaw.t=-0.2; sp.pitch.t=0.55; sp.tilt.t=-4; sp.tongue.t=0; sp.sleep.t=1; wagAmp=0; }
+    else { sp.sleep.t=0; sp.yaw.t=lx; sp.pitch.t=ly*0.8; sp.tilt.t=near?-9:(mood==='happy'?6:Math.sin(t*0.3)*2);
+      sp.tongue.t=(mood==='happy'||near)?1:0; if(mood==='happy') wagAmp=22; else if(!dog.matches(':hover')) wagAmp=near?14:6; }
+    // breathing, faster when panting
+    const br=Math.sin(t*(sp.tongue.x>0.5?7:2.2))*(sp.tongue.x>0.5?0.9:0.6);
+    // blinking
+    if(mood!=='sleep'){ nextBlink-=dt; if(nextBlink<=0){ blinkT=0; nextBlink=2.5+Math.random()*4; } }
+    let lid=0; if(blinkT>=0){ blinkT+=dt; lid=blinkT<0.07?blinkT/0.07:blinkT<0.16?1-(blinkT-0.07)/0.09:0; if(blinkT>0.16) blinkT=-1; }
+    const shutAmt=Math.max(sp.sleep.x, mood==='happy'?0.85:0);
+    // ear twitches and little fidgets
+    nextEar-=dt; if(nextEar<=0){ (Math.random()<.5?sp.earL:sp.earR).v+= (Math.random()<.5?-1:1)*30; nextEar=2+Math.random()*5; }
+    if(mood==='idle'){ nextFidget-=dt; if(nextFidget<=0){ const r2=Math.random(); if(r2<.35){ sp.tilt.v+=60; } else if(r2<.6){ sp.hop.v-=4; } else { setMood('happy',1.2); } nextFidget=6+Math.random()*8; } }
+    sp.earL.t=sp.earR.t=0;
+    if(!reduce){ for(const k in sp) step(sp[k],dt); } else { for(const k in sp){ sp[k].x=sp[k].t; } }
+    wagPhase+=dt*(wagAmp>12?16:7);
+    const wag=reduce?0:Math.sin(wagPhase)*wagAmp;
+    // apply
+    const yaw=sp.yaw.x, pitch=sp.pitch.x, sl=sp.sleep.x;
+    head.setAttribute('transform',`translate(${(yaw*5).toFixed(2)} ${(pitch*4+sl*10+sp.hop.x*0.3).toFixed(2)}) rotate(${(sp.tilt.x+yaw*3).toFixed(2)} 102 112)`);
+    earL.setAttribute('transform',`rotate(${(sp.earL.x-sl*14).toFixed(2)} 78 64)`);
+    earR.setAttribute('transform',`rotate(${(sp.earR.x+sl*14).toFixed(2)} 120 60)`);
+    tail.setAttribute('transform',`rotate(${(wag-sl*18).toFixed(2)} 160 150)`);
+    chest.setAttribute('transform',`translate(0 ${(-br*0.6).toFixed(2)}) scale(1 ${(1+br*0.012).toFixed(4)})`);
+    body.setAttribute('transform',`translate(0 ${(sp.hop.x*2.2+sl*4).toFixed(2)})`);
+    tag.setAttribute('transform',`rotate(${(-yaw*12+wag*0.3).toFixed(2)} 106 125)`);
+    const ex=Math.max(-1,Math.min(1,yaw))*2.2, ey=Math.max(-1,Math.min(1,pitch))*1.6, open=Math.max(0.06,(1-lid)*(1-shutAmt));
+    eyeL.setAttribute('transform',`translate(${ex.toFixed(2)} ${ey.toFixed(2)}) scale(1 ${open.toFixed(3)})`);
+    eyeR.setAttribute('transform',`translate(${ex.toFixed(2)} ${ey.toFixed(2)}) scale(1 ${open.toFixed(3)})`);
+    eyeL.style.transformOrigin='80px 88px'; eyeR.style.transformOrigin='111px 86px';
+    shut.setAttribute('opacity',(shutAmt>0.5?1:0).toString()); eyes.setAttribute('opacity',(shutAmt>0.5?0:1).toString());
+    tongue.setAttribute('transform',`scale(1 ${Math.max(0,Math.min(1.1,sp.tongue.x)).toFixed(3)})`);
+    zz.setAttribute('opacity',(sl>0.6?0.55+0.45*Math.sin(t*2):0).toFixed(2));
+    zz.setAttribute('transform',`translate(0 ${(-(t*6)%16).toFixed(1)})`);
+    if(heartT>=0){ heartT+=dt; heart.setAttribute('opacity',Math.max(0,1-heartT/1.2).toFixed(2)); heart.setAttribute('transform',`translate(${(Math.sin(heartT*6)*3).toFixed(1)} ${(-heartT*26).toFixed(1)})`); if(heartT>1.2) heartT=-1; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 </script>
 
