@@ -33,8 +33,7 @@
   --ease-out:cubic-bezier(.16,1,.3,1);   /* exponential ease-out, used for every entrance */
   --ease-press:cubic-bezier(.23,1,.32,1);
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark } }
-:root[data-theme="dark"]{ --bg:#101012; --ink:#F2F2F4; --quiet:#9A9AA2; --line:#2A2A2F; --surface:#1A1A1D; --accent:#FF6A52; color-scheme:dark }
+:root{color-scheme:light}  /* always light: white background, dark text */
 
 *,*::before,*::after{box-sizing:border-box}
 body[data-view="home"] .page{max-width:var(--col-home)}
