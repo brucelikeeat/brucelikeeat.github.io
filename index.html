@@ -87,17 +87,20 @@ h1{font-size:clamp(30px,3.4vw,40px);line-height:1.12;font-weight:500;letter-spac
 .avail::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .label{font-size:13px;color:var(--quiet);margin:0 0 6px}
 .sec-h{font-size:22px;font-weight:500;letter-spacing:-0.015em;margin:0 0 20px}
-.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}
-.list a{display:flex;flex-direction:column;gap:12px;text-decoration:none;border-radius:12px}
-.list .th{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--surface);display:block;border:1px solid var(--line);transition:transform .45s var(--ease-out),box-shadow .45s var(--ease-out)}
-.list a:active .th{transform:scale(.985);transition-duration:.16s}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.list li{display:flex}
+/* each project is a card: hairline border, soft resting shadow, image flush on top */
+.list a{flex:1;display:flex;flex-direction:column;text-decoration:none;border-radius:18px;overflow:hidden;background:var(--bg);border:1px solid #DADADF;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px -14px rgba(0,0,0,.18);transition:transform .45s var(--ease-out),box-shadow .45s var(--ease-out),border-color .3s ease}
+.list .th{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--surface);display:block;border-bottom:1px solid var(--line)}
+.list .body{display:flex;flex-direction:column;gap:6px;padding:16px 20px 20px}
+.list a:active{transform:scale(.985);transition-duration:.16s}
 .list .meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.list .t{font-size:18px;font-weight:500;letter-spacing:-0.01em;display:flex;gap:8px;align-items:baseline}
-.list .t .arr{color:var(--quiet);transition:transform .2s ease,color .2s ease;font-size:15px}
-.list .s{color:var(--quiet);font-size:15px;margin-top:-6px;text-wrap:pretty}
+.list .t{font-size:19px;font-weight:600;letter-spacing:-0.015em;color:var(--ink);display:flex;gap:8px;align-items:baseline}
+.list .t .arr{color:var(--quiet);font-weight:400;transition:transform .2s ease,color .2s ease;font-size:16px}
+.list .s{color:var(--quiet);font-size:15px;text-wrap:pretty}
 .list .y{font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (hover:hover){ .list a:hover .th{transform:translateY(-4px);box-shadow:0 18px 36px -18px rgba(0,0,0,.28)} .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
-@media (max-width:700px){ .list{grid-template-columns:1fr;gap:32px} }
+@media (hover:hover){ .list a:hover{transform:translateY(-4px);border-color:#C7C7CD;box-shadow:0 2px 4px rgba(0,0,0,.04),0 22px 40px -20px rgba(0,0,0,.30)} .list a:hover .arr{transform:translateX(3px);color:var(--ink)} }
+@media (max-width:700px){ .list{grid-template-columns:1fr;gap:20px} .list .body{padding:14px 16px 18px} }
 .contact{display:flex;flex-direction:column;gap:14px}
 .contact dl{margin:0;display:grid;grid-template-columns:88px 1fr;gap:10px 16px;font-size:15px}
 .contact dt{color:var(--quiet)}
@@ -620,7 +623,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'csa-website', t:'CSA website',                        s:'Built in React and TypeScript',                   y:''}
   ];
   const list=document.getElementById('list');
-  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><span class="meta"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="y">${p.y}</span></span><span class="s">${p.s}</span></a></li>`).join('');
+  list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><span class="body"><span class="meta"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="y">${p.y}</span></span><span class="s">${p.s}</span></span></a></li>`).join('');
 
   // previous / next at the foot of each project
   PROJECTS.forEach((p,i)=>{
