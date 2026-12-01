@@ -555,13 +555,13 @@ figcaption{font-size:13px;color:var(--quiet)}
         <h1 id="h-csa-website" tabindex="-1">CSA website</h1>
         <dl class="facts">
           <dt>For</dt><dd>UBC Chinese Students' Association, where I'm the athletics executive</dd>
-          <dt>My part</dt><dd>The frontend</dd>
+          <dt>My part</dt><dd>I built the website</dd>
           <dt>Stack</dt><dd>React and TypeScript</dd>
           <dt>Live</dt><dd><a href="https://ubcxcsa.com/" target="_blank" rel="noopener">ubcxcsa.com</a></dd>
         </dl>
       </div>
       <div class="body">
-        <p>I built the frontend of the association's website: the home page, events, gallery, sponsor and membership pages that students use to find out what's on and sign up.</p>
+        <p>I built the association's website: the home page, events, gallery, sponsor and membership pages that students use to find out what's on and sign up.</p>
       </div>
       <figure class="single">
         <img src="assets/csa-hero.webp" width="568" height="616" alt="The top of the UBC CSA home page: a light blue page with the association's logo, the line 'your home away from home' in Chinese and English, the title UBC Chinese Students' Association, and a Become a Member button" loading="lazy" decoding="async">
@@ -585,7 +585,7 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'simt',        t:'SIMT-style matrix accelerator',      s:'Four cores sharing memory, running on an FPGA',   y:'2026'},
     {id:'riscv',       t:'Single-cycle RISC-V CPU',            s:'RV32I in SystemVerilog',                          y:'2025'},
     {id:'research',    t:'Fixed-point Kalman filter research', s:'How few bits a filter needs before a planner changes its mind', y:'2026–'},
-    {id:'csa-website', t:'CSA website',                        s:'Frontend in React and TypeScript',                y:''}
+    {id:'csa-website', t:'CSA website',                        s:'Built in React and TypeScript',                   y:''}
   ];
   const list=document.getElementById('list');
   list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><span class="meta"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="y">${p.y}</span></span><span class="s">${p.s}</span></a></li>`).join('');
