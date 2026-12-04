@@ -145,6 +145,12 @@ td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
 .parts dt{font-weight:500}
 .parts dd{margin:0;min-width:0}
 @media (max-width:560px){ .parts div{grid-template-columns:1fr} .code{white-space:normal} }
+/* Joinix: phone screens */
+.body ul.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;list-style:none;margin:0;padding:0}
+.body .phones li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.phones img{width:100%;height:auto;aspect-ratio:9/19;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:block}
+.phones span{font-size:13px;color:var(--quiet)}
+@media (max-width:560px){ .body ul.phones{grid-template-columns:repeat(2,minmax(0,1fr))} }
 figure{margin:0;display:flex;flex-direction:column;gap:10px}
 figcaption{font-size:13px;color:var(--quiet)}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -603,6 +609,34 @@ figcaption{font-size:13px;color:var(--quiet)}
         <p>The home page at <a href="https://ubcxcsa.com/" target="_blank" rel="noopener">ubcxcsa.com</a>.</p>
       </figure>
     </article>
+
+    <!-- ============ Joinix ============ -->
+    <article class="view" id="v-joinix" data-project hidden aria-labelledby="h-joinix">
+      <div class="p-head">
+        <h1 id="h-joinix" tabindex="-1">Joinix</h1>
+        <dl class="facts">
+          <dt>What</dt><dd>An iOS app for finding and hosting pickup sports games, starting with badminton</dd>
+          <dt>My part</dt><dd>I designed the screens and built the app</dd>
+          <dt>Stack</dt><dd>SwiftUI, Supabase (Postgres, auth, storage, realtime)</dd>
+          <dt>When</dt><dd>2025</dd>
+          <dt>Code</dt><dd><a href="https://github.com/brucelikeeat/JoinexDemo-1.0" target="_blank" rel="noopener">GitHub repository</a></dd>
+        </dl>
+      </div>
+      <div class="body">
+        <p>You pick a sport, a day and how far you'll travel, and Joinix shows the games nearby with their skill level, host and open spots. You can join, or join the waitlist when it's full. Anyone can host a game, and players can message each other.</p>
+        <p>The app is SwiftUI on the front. The backend is Supabase: Postgres tables for events, profiles and chats, SQL functions for creating, searching and joining events, and realtime updates so the player count changes while you're looking at it.</p>
+        <ul class="phones">
+          <li><img src="assets/joinix/01-welcome.webp" alt="Joinix welcome screen" loading="lazy" decoding="async"><span>Welcome</span></li>
+          <li><img src="assets/joinix/03-signup.webp" alt="Joinix sign up screen" loading="lazy" decoding="async"><span>Sign up</span></li>
+          <li><img src="assets/joinix/04-events.webp" alt="Joinix events near you screen" loading="lazy" decoding="async"><span>Events near you</span></li>
+          <li><img src="assets/joinix/05-event.webp" alt="Joinix event details screen" loading="lazy" decoding="async"><span>Event details</span></li>
+          <li><img src="assets/joinix/06-joined.webp" alt="Joinix joined screen" loading="lazy" decoding="async"><span>Joined</span></li>
+          <li><img src="assets/joinix/12-host.webp" alt="Joinix host an event screen" loading="lazy" decoding="async"><span>Host an event</span></li>
+          <li><img src="assets/joinix/13-chat.webp" alt="Joinix chat screen" loading="lazy" decoding="async"><span>Chat</span></li>
+          <li><img src="assets/joinix/15-profile.webp" alt="Joinix profile screen" loading="lazy" decoding="async"><span>Profile</span></li>
+        </ul>
+      </div>
+    </article>
   </main>
 
   <footer class="foot">
@@ -620,7 +654,8 @@ figcaption{font-size:13px;color:var(--quiet)}
     {id:'simt',        t:'SIMT-style matrix accelerator',      s:'Four cores sharing memory, running on an FPGA',   y:'2026'},
     {id:'riscv',       t:'Single-cycle RISC-V CPU',            s:'RV32I in SystemVerilog',                          y:'2025'},
     {id:'research',    t:'Fixed-point Kalman filter research', s:'How few bits a filter needs before a planner changes its mind', y:'2026–'},
-    {id:'csa-website', t:'CSA website',                        s:'Built in React and TypeScript',                   y:''}
+    {id:'csa-website', t:'CSA website',                        s:'Built in React and TypeScript',                   y:''},
+    {id:'joinix',      t:'Joinix',                             s:'An iOS app for finding and hosting pickup games', y:'2025'}
   ];
   const list=document.getElementById('list');
   list.innerHTML=PROJECTS.map(p=>`<li><a href="#${p.id}"><img class="th" src="assets/thumbs/${p.id}.webp" width="1200" height="900" alt="" loading="lazy" decoding="async"><span class="body"><span class="meta"><span class="t">${p.t}<span class="arr" aria-hidden="true">→</span></span><span class="y">${p.y}</span></span><span class="s">${p.s}</span></span></a></li>`).join('');
